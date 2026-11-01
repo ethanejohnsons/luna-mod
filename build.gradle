@@ -1,6 +1,6 @@
 plugins {
-	id 'fabric-loom' version "$loom_version"
-	id 'io.github.juuxel.loom-quiltflower' version "$quiltflower_version"
+	id 'java-library'
+	id 'net.neoforged.moddev'
 }
 
 version = project.mod_version + "+" + project.minecraft_version
@@ -10,51 +10,68 @@ base {
 	archivesName = project.archives_base_name
 }
 
-quiltflower {
-	addToRuntimeClasspath.set(true)
+java {
+	withSourcesJar()
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+	version = project.neo_version
+
+	parchment {
+		minecraftVersion = project.parchment_minecraft_version
+		mappingsVersion = project.parchment_mappings_version
+	}
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+			programArgument '--nogui'
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
+		}
+	}
 }
 
 repositories {
 	maven {
-		name = "Modrinth"
-		url = "https://api.modrinth.com/maven"
-	}
-	maven {
-		name = 'Curse'
-		url = 'https://cursemaven.com'
+		name = 'GeckoLib'
+		url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+		content {
+			includeGroup 'software.bernie.geckolib'
+		}
 	}
 }
 
 dependencies {
-	minecraft("com.mojang:minecraft:$minecraft_version")
-
-	// Fabric
-	mappings("net.fabricmc:yarn:$yarn_mappings:v2")
-	modImplementation("net.fabricmc:fabric-loader:$loader_version")
-	modImplementation("net.fabricmc.fabric-api:fabric-api:$fabric_version")
-
-	modCompileOnly "curse.maven:geckolib-388172:$geckolib_version"
-
-	// Dev Environment Mods
-	modRuntimeOnly "maven.modrinth:modmenu:$modmenu_version"
-	modRuntimeOnly "maven.modrinth:lithium:$lithium_version"
-	modRuntimeOnly "maven.modrinth:sodium:$sodium_version"
+	implementation "software.bernie.geckolib:geckolib-neoforge-$minecraft_version:$geckolib_version"
 }
 
 processResources {
-	inputs.property "version", project.version
+	def props = [
+		version          : project.version,
+		mod_id           : project.mod_id,
+		mod_name         : project.mod_name,
+		mod_license      : project.mod_license,
+		minecraft_version: project.minecraft_version,
+		neo_version      : project.neo_version,
+		geckolib_version : project.geckolib_version,
+	]
+	inputs.properties props
 
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand props
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_17
-	targetCompatibility = JavaVersion.VERSION_17
+	it.options.encoding = 'UTF-8'
+	it.options.release = 21
 }
