@@ -29,6 +29,8 @@ public class LunaSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SQUEAK = register("squeak");
 	public static final DeferredHolder<SoundEvent, SoundEvent> HONK = register("honk");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BOWL_FILL = register("bowl_fill");
+	public static final DeferredHolder<SoundEvent, SoundEvent> POOP = register("poop");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SQUISH = register("squish");
 
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(LunaMod.id(name)));

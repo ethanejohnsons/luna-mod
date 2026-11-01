@@ -637,6 +637,32 @@ def dig():
     return a
 
 
+def poop():
+    """Circles to find the perfect spot, squats with a little shiver, then kicks the ground behind her."""
+    L = 4.4
+    a = Anim(L, loop=False, dt=0.04)
+    circle = lambda t: ramp(t, 0.0, 0.1) * (1 - ramp(t, 1.1, 1.25))
+    squat = lambda t: ramp(t, 1.2, 1.6) * (1 - ramp(t, 3.0, 3.3))
+    shiver = lambda t: ramp(t, 1.6, 1.8) * (1 - ramp(t, 2.8, 3.0))
+    kick = lambda t: ramp(t, 3.3, 3.4) * (1 - ramp(t, 4.1, 4.3))
+    # the squat is most of the way to sitting, so it borrows the sit pose
+    sq = lambda t: 0.65 * squat(t)
+    a.rot("root", lambda t: V(0, 360 * ramp(t, 0.05, 1.15), 0))
+    a.pos("root", lambda t: mix(V(), SIT[("root", "position")], sq(t)))
+    a.rot("torso", lambda t: V(SIT[("torso", "rotation")][0] * sq(t) + 6 * kick(t), 0, 1.5 * shiver(t) * wave(t, 0.08)))
+    a.rot("neck", lambda t: V(25 * circle(t) - 6 * squat(t) + 10 * kick(t), 0, 0))
+    for i, leg in enumerate(("leg0", "leg1")):
+        a.rot(leg, lambda t, i=i: V(22 * circle(t) * wave(t, 0.3, i * 0.5) + SIT[("leg0", "rotation")][0] * sq(t)
+                                    + 55 * kick(t) * max(0.0, wave(t, 0.35, i * 0.5)), 0, 0))
+    for i, leg in enumerate(("leg2", "leg3")):
+        a.rot(leg, lambda t, i=i: V(22 * circle(t) * wave(t, 0.3, 0.25 + i * 0.5) + SIT[("leg2", "rotation")][0] * sq(t) - 10 * kick(t), 0, 0))
+        a.scale(leg, lambda t: mix(V(1, 1, 1), SIT[("leg2", "scale")], sq(t)))
+    a.rot("tail", lambda t: V(55 * squat(t) + 20 * circle(t), 6 * shiver(t) * wave(t, 0.1), 0))
+    for e in EARS:
+        a.rot(e, lambda t, e=e: ear_rot(e, 10 * squat(t), -12 * squat(t)))
+    return a
+
+
 def build_anims():
     anims = {
         # movement controller
@@ -675,6 +701,7 @@ def build_anims():
         "yawn": yawn(),
         "howl": howl(),
         "dig": dig(),
+        "poop": poop(),
         "beg": beg(),
     }
     return {"format_version": "1.8.0", "animations": {k: v.to_json() for k, v in anims.items()}}

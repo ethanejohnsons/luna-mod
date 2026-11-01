@@ -6,12 +6,16 @@ import dev.bluevista.lunamod.entity.LunaEntity;
 import dev.bluevista.lunamod.entity.LunaPersonality;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import java.util.Optional;
 
 /**
- * Luna occasionally sits, lies down, or dozes off, on her dog bed if she has one nearby. Tamed
+ * Luna occasionally sits, lies down, or dozes off, in a dog bed if there's a free one nearby. Tamed
  * Lunas go to sleep at night until morning. After lying down she stretches before moving on.
  */
 public class LunaRestGoal extends Goal {
@@ -20,7 +24,11 @@ public class LunaRestGoal extends Goal {
 
 	private final LunaEntity luna;
 	@Nullable
-	private BlockPos bed;
+	private Vec3 bedSpot;
+	/** The bed she's lying in, so she gets up if someone breaks it. */
+	@Nullable
+	private BlockPos inBed;
+	private float bedYaw;
 	private int bedTimeout;
 	private int restTicks;
 	private int sleepDelay;
@@ -43,7 +51,8 @@ public class LunaRestGoal extends Goal {
 
 	@Override
 	public boolean canContinueToUse() {
-		return !finished && canRestHere() && !luna.isOrderedToSit();
+		return !finished && canRestHere() && !luna.isOrderedToSit()
+			&& (inBed == null || luna.level().getBlockState(inBed).getBlock() instanceof DogBedBlock);
 	}
 
 	private boolean canRestHere() {
@@ -58,37 +67,62 @@ public class LunaRestGoal extends Goal {
 	public void start() {
 		finished = false;
 		overnight = isBedtime();
-		bed = luna.isTame() ? findBed() : null;
-		if (bed != null) {
-			bedTimeout = 200;
-			luna.getNavigation().moveTo(bed.getX() + 0.5, bed.getY(), bed.getZ() + 0.5, 1.0);
+		bedSpot = null;
+		inBed = null;
+		findBed().ifPresent(pos -> {
+			inBed = pos;
+			BlockState state = luna.level().getBlockState(pos);
+			bedSpot = DogBedBlock.restingSpot(pos, state);
+			bedYaw = DogBedBlock.restingYaw(state);
+		});
+		if (bedSpot != null) {
+			bedTimeout = 300;
+			luna.getNavigation().moveTo(bedSpot.x, bedSpot.y, bedSpot.z, 1.0);
 		} else {
 			beginResting();
 		}
 	}
 
-	@Nullable
-	private BlockPos findBed() {
-		return BlockPos.findClosestMatch(luna.blockPosition(), BED_SEARCH_RADIUS, 3,
-			pos -> luna.level().getBlockState(pos).getBlock() instanceof DogBedBlock).orElse(null);
+	private Optional<BlockPos> findBed() {
+		return BlockPos.findClosestMatch(luna.blockPosition(), BED_SEARCH_RADIUS, 3, pos -> {
+			BlockState state = luna.level().getBlockState(pos);
+			return state.getBlock() instanceof DogBedBlock && !isTaken(DogBedBlock.restingSpot(pos, state));
+		});
+	}
+
+	private boolean isTaken(Vec3 spot) {
+		return !luna.level().getEntitiesOfClass(LunaEntity.class, new AABB(spot, spot).inflate(0.6, 0.5, 0.6),
+			other -> other != luna && other.getRestState() != LunaEntity.RestState.NONE).isEmpty();
 	}
 
 	private void beginResting() {
 		var random = luna.getRandom();
 		boolean sleepy = luna.getPersonality() == LunaPersonality.SLEEPY;
 		luna.getNavigation().stop();
+		boolean settled = bedSpot != null && luna.position().distanceToSqr(bedSpot) < 0.4 * 0.4;
+		if (!settled) {
+			inBed = null;
+		}
+		if (settled) {
+			// the last few centimetres, so she's lying in the middle rather than half over the edge
+			luna.setPos(bedSpot);
+			luna.setDeltaMovement(luna.getDeltaMovement().multiply(0, 1, 0));
+			luna.getMoveControl().setWantedPosition(bedSpot.x, bedSpot.y, bedSpot.z, 0);
+			luna.settleInBed(bedYaw);
+		}
 		if (overnight) {
 			luna.setRestState(LunaEntity.RestState.LIE);
 			restTicks = 200;
 			sleepDelay = 40;
-		} else if (!sleepy && random.nextFloat() < (bed != null ? 0.15f : 0.45f)) {
+		} else if (!sleepy && !settled && random.nextFloat() < 0.45f) {
 			luna.setRestState(LunaEntity.RestState.SIT);
 			restTicks = 160 + random.nextInt(240);
 			sleepDelay = -1;
 		} else {
 			luna.setRestState(LunaEntity.RestState.LIE);
 			restTicks = 400 + random.nextInt(sleepy ? 1600 : 800);
-			sleepDelay = sleepy || random.nextBoolean() ? 120 + random.nextInt(180) : -1;
+			// nobody stays awake long in a dog bed
+			sleepDelay = sleepy || settled || random.nextBoolean() ? 120 + random.nextInt(180) : -1;
 		}
 	}
 
@@ -99,13 +133,7 @@ public class LunaRestGoal extends Goal {
 			return;
 		}
 		if (luna.getRestState() == LunaEntity.RestState.NONE) {
-			// still walking to the bed
-			var center = bed.getBottomCenter();
-			if (luna.position().distanceToSqr(center.x, luna.getY(), center.z) < 0.5 * 0.5 || --bedTimeout <= 0) {
-				beginResting();
-			} else if (luna.getNavigation().isDone()) {
-				luna.getNavigation().moveTo(center.x, center.y, center.z, 1.0);
-			}
+			walkToBed();
 			return;
 		}
 
@@ -128,12 +156,30 @@ public class LunaRestGoal extends Goal {
 		}
 	}
 
+	private void walkToBed() {
+		double dx = bedSpot.x - luna.getX();
+		double dz = bedSpot.z - luna.getZ();
+		double distSqr = dx * dx + dz * dz;
+		if (--bedTimeout <= 0) {
+			beginResting();
+		} else if (distSqr < 0.15 * 0.15 && Math.abs(luna.getY() - bedSpot.y) < 0.5) {
+			beginResting();
+		} else if (distSqr < 1.5 * 1.5) {
+			// pathfinding only gets her to the block, so step the last bit by hand
+			luna.getNavigation().stop();
+			luna.getMoveControl().setWantedPosition(bedSpot.x, bedSpot.y, bedSpot.z, 0.6);
+		} else if (luna.getNavigation().isDone()) {
+			luna.getNavigation().moveTo(bedSpot.x, bedSpot.y, bedSpot.z, 1.0);
+		}
+	}
+
 	@Override
 	public void stop() {
 		if (luna.getRestState() != LunaEntity.RestState.NONE) {
 			luna.setRestState(LunaEntity.RestState.NONE);
 		}
-		bed = null;
+		bedSpot = null;
+		inBed = null;
 	}
 
 	@Override

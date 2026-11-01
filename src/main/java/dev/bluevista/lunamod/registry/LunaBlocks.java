@@ -2,10 +2,12 @@ package dev.bluevista.lunamod.registry;
 
 import dev.bluevista.lunamod.LunaMod;
 import dev.bluevista.lunamod.block.DogBedBlock;
+import dev.bluevista.lunamod.block.DogPoopBlock;
 import dev.bluevista.lunamod.block.FoodBowlBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -25,5 +27,14 @@ public class LunaBlocks {
 		.sound(SoundType.WOOL)
 		.noOcclusion()
 		.ignitedByLava()));
+
+	public static final DeferredBlock<DogPoopBlock> DOG_POOP = BLOCKS.register("dog_poop", () -> new DogPoopBlock(BlockBehaviour.Properties.of()
+		.mapColor(MapColor.COLOR_BROWN)
+		.instabreak()
+		.noCollission()
+		.noOcclusion()
+		.randomTicks()
+		.sound(SoundType.HONEY_BLOCK)
+		.pushReaction(PushReaction.DESTROY)));
 
 }

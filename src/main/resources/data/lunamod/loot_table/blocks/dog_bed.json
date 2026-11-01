@@ -11,6 +11,13 @@
 			],
 			"conditions": [
 				{
+					"condition": "minecraft:block_state_property",
+					"block": "lunamod:dog_bed",
+					"properties": {
+						"part": "head"
+					}
+				},
+				{
 					"condition": "minecraft:survives_explosion"
 				}
 			]

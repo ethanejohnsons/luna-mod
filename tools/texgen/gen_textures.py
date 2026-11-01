@@ -138,6 +138,16 @@ def rubber_chicken():
     return img
 
 
+def ellipse(cx, cy, rx, ry):
+    return lambda x, y: ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1
+
+
+def dog_poop_item():
+    brown = lambda x, y: (115, 72, 38) if y % 3 else (95, 58, 30)
+    return sprite([(union(ellipse(8, 12.3, 6.2, 2.4), ellipse(8, 9.3, 4.6, 2.0), ellipse(8, 6.6, 3.0, 1.7),
+                          capsule(8, 5, 9.5, 2.8, 0.9)), brown)])
+
+
 # ---------------------------------------------------------------- blocks
 
 def noise_tex(base, spread, seed, fn=None):
@@ -161,6 +171,14 @@ def food_bowl():
         return (v, v + 3, v + 8)
 
     return noise_tex(None, 4, 1, fn)
+
+
+def dog_poop_block():
+    # horizontal bands so the stacked swirl reads as coils from the side
+    def fn(x, y, rng):
+        return (95, 58, 30) if y % 3 == 0 else (120, 76, 40)
+
+    return noise_tex(None, 6, 7, fn)
 
 
 def kibble():
@@ -220,16 +238,16 @@ def dog_bed_cushion():
 
 if __name__ == "__main__":
     for name, fn in (("tennis_ball", tennis_ball), ("squeaky_bone", squeaky_bone), ("dog_treat", dog_treat),
-                     ("rope_toy", rope_toy), ("rubber_chicken", rubber_chicken)):
+                     ("rope_toy", rope_toy), ("rubber_chicken", rubber_chicken), ("dog_poop", dog_poop_item)):
         save(fn(), "item", name)
     for name, fn in (("food_bowl", food_bowl), ("kibble", kibble), ("dog_bed_fabric", dog_bed_fabric),
-                     ("dog_bed_cushion", dog_bed_cushion)):
+                     ("dog_bed_cushion", dog_bed_cushion), ("dog_poop", dog_poop_block)):
         save(fn(), "block", name)
 
     # contact sheet for eyeballing
     if os.environ.get("SHEET"):
-        names = [("item", n) for n in ("tennis_ball", "squeaky_bone", "dog_treat", "rope_toy", "rubber_chicken")] + \
-                [("block", n) for n in ("food_bowl", "kibble", "dog_bed_fabric", "dog_bed_cushion")]
+        names = [("item", n) for n in ("tennis_ball", "squeaky_bone", "dog_treat", "rope_toy", "rubber_chicken", "dog_poop")] + \
+                [("block", n) for n in ("food_bowl", "kibble", "dog_bed_fabric", "dog_bed_cushion", "dog_poop")]
         sheet = Image.new("RGBA", (len(names) * 18 * 8, 18 * 8), (120, 120, 120, 255))
         for i, (kind, n) in enumerate(names):
             im = Image.open(os.path.join(OUT, kind, n + ".png")).resize((128, 128), Image.NEAREST)

@@ -1,18 +1,33 @@
 {
 	"variants": {
-		"facing=north": {
-			"model": "lunamod:block/dog_bed"
+		"facing=north,part=head": {
+			"model": "lunamod:block/dog_bed_head"
 		},
-		"facing=east": {
-			"model": "lunamod:block/dog_bed",
+		"facing=north,part=foot": {
+			"model": "lunamod:block/dog_bed_foot"
+		},
+		"facing=east,part=head": {
+			"model": "lunamod:block/dog_bed_head",
 			"y": 90
 		},
-		"facing=south": {
-			"model": "lunamod:block/dog_bed",
+		"facing=east,part=foot": {
+			"model": "lunamod:block/dog_bed_foot",
+			"y": 90
+		},
+		"facing=south,part=head": {
+			"model": "lunamod:block/dog_bed_head",
 			"y": 180
 		},
-		"facing=west": {
-			"model": "lunamod:block/dog_bed",
+		"facing=south,part=foot": {
+			"model": "lunamod:block/dog_bed_foot",
+			"y": 180
+		},
+		"facing=west,part=head": {
+			"model": "lunamod:block/dog_bed_head",
+			"y": 270
+		},
+		"facing=west,part=foot": {
+			"model": "lunamod:block/dog_bed_foot",
 			"y": 270
 		}
 	}

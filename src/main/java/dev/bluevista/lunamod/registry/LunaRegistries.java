@@ -44,6 +44,9 @@ public class LunaRegistries {
 	public static final GameRules.Key<GameRules.BooleanValue> RULE_LUNA_FINDS_YOU =
 		GameRules.register("lunaFindsYou", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
 
+	public static final GameRules.Key<GameRules.BooleanValue> RULE_LUNA_POOPS =
+		GameRules.register("lunaPoops", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
+
 	public static void register(IEventBus modBus) {
 		LunaBlocks.BLOCKS.register(modBus);
 		LunaItems.ITEMS.register(modBus);

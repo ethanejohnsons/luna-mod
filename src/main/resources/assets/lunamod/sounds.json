@@ -130,5 +130,24 @@
 			}
 		],
 		"subtitle": "subtitles.lunamod.bowl_fill"
+	},
+	"poop": {
+		"sounds": [
+			{
+				"name": "block.honey_block.place",
+				"type": "event",
+				"pitch": 0.8
+			}
+		],
+		"subtitle": "subtitles.lunamod.poop"
+	},
+	"squish": {
+		"sounds": [
+			{
+				"name": "entity.slime.squish_small",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.squish"
 	}
 }

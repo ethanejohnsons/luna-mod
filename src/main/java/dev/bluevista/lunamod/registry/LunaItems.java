@@ -1,6 +1,7 @@
 package dev.bluevista.lunamod.registry;
 
 import dev.bluevista.lunamod.LunaMod;
+import dev.bluevista.lunamod.item.DogPoopItem;
 import dev.bluevista.lunamod.item.DogToyItem;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.food.FoodProperties;
@@ -33,5 +34,7 @@ public class LunaItems {
 
 	public static final DeferredItem<BlockItem> FOOD_BOWL = ITEMS.registerSimpleBlockItem(LunaBlocks.FOOD_BOWL);
 	public static final DeferredItem<BlockItem> DOG_BED = ITEMS.registerSimpleBlockItem(LunaBlocks.DOG_BED);
+	public static final DeferredItem<DogPoopItem> DOG_POOP = ITEMS.register("dog_poop", () ->
+		new DogPoopItem(LunaBlocks.DOG_POOP.get(), new Item.Properties()));
 
 }

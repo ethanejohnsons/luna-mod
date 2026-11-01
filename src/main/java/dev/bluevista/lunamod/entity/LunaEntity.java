@@ -7,9 +7,11 @@ import dev.bluevista.lunamod.entity.goal.EatFromBowlGoal;
 import dev.bluevista.lunamod.entity.goal.FetchToyGoal;
 import dev.bluevista.lunamod.entity.goal.LunaBusyGoal;
 import dev.bluevista.lunamod.entity.goal.LunaRestGoal;
+import dev.bluevista.lunamod.entity.goal.PoopGoal;
 import dev.bluevista.lunamod.entity.goal.SnackGoal;
 import dev.bluevista.lunamod.entity.goal.ZoomiesGoal;
 import dev.bluevista.lunamod.item.DogToyItem;
+import dev.bluevista.lunamod.registry.LunaBlocks;
 import dev.bluevista.lunamod.registry.LunaEntities;
 import dev.bluevista.lunamod.registry.LunaItems;
 import dev.bluevista.lunamod.registry.LunaRegistries;
@@ -136,7 +138,11 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	private int petCooldown;
 	private int hungerTicks;
 	private int trust;
+	/** Counts down after she eats; at 0 she needs to go. -1 when there's nothing to digest. */
+	private int digestTicks = -1;
 	private boolean lastAmbientWasWoof;
+	/** Which way she faces while resting in a dog bed, or NaN when she isn't in one. */
+	private float bedYaw = Float.NaN;
 
 	// client, drives animation choice
 	private float groundSpeed;
@@ -170,6 +176,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		this.goalSelector.addGoal(4, new FetchToyGoal(this));
 		this.goalSelector.addGoal(4, new EatFromBowlGoal(this));
 		this.goalSelector.addGoal(4, new SnackGoal(this));
+		this.goalSelector.addGoal(4, new PoopGoal(this));
 		this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.2, 4.0f, 2.0f) {
 			@Override
 			public boolean canUse() {
@@ -233,6 +240,21 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 
 	public void setRestState(RestState state) {
 		this.entityData.set(DATA_REST_STATE, (byte) state.ordinal());
+		if (state == RestState.NONE) {
+			bedYaw = Float.NaN;
+		}
+	}
+
+	/** Turns her to lie along the bed, facing out of the open end, and keeps her that way until she gets up. */
+	public void settleInBed(float yaw) {
+		bedYaw = yaw;
+		faceBed();
+	}
+
+	private void faceBed() {
+		setYRot(bedYaw);
+		yBodyRot = bedYaw;
+		yHeadRot = bedYaw;
 	}
 
 	public LunaPersonality getPersonality() {
@@ -249,6 +271,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		tag.putString("Personality", getPersonality().getSerializedName());
 		tag.putInt("Trust", trust);
 		tag.putInt("Hunger", hungerTicks);
+		tag.putInt("Digesting", digestTicks);
 	}
 
 	@Override
@@ -259,6 +282,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		}
 		trust = tag.getInt("Trust");
 		hungerTicks = tag.getInt("Hunger");
+		digestTicks = tag.contains("Digesting") ? tag.getInt("Digesting") : -1;
 	}
 
 	@Override
@@ -399,6 +423,13 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		playSound(LunaSounds.EAT.get(), 1.0f, 0.9f + random.nextFloat() * 0.2f);
 		particles(new ItemParticleOption(ParticleTypes.ITEM, food.copyWithCount(1)), getEyePosition().add(getLookAngle().scale(0.5)), 6, 0.15);
 		hungerTicks = getPersonality() == LunaPersonality.FOODIE ? 2400 : 9600;
+		if (digestTicks < 0) {
+			digestTicks = 1200 + random.nextInt(1800);
+		}
+	}
+
+	public boolean needsToPoop() {
+		return digestTicks == 0;
 	}
 
 	private void befriendWithFood(Player player, ItemStack stack) {
@@ -597,6 +628,14 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 					particles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getEyePosition().add(getLookAngle().scale(0.5)).subtract(0, 0.4, 0), 6, 0.2);
 				}
 			}
+			case POOP -> {
+				if (t == 60) {
+					doBusiness();
+				} else if (t > 66 && t < 84 && t % 4 == 0) {
+					BlockState ground = level().getBlockState(blockPosition().below());
+					particles(new BlockParticleOption(ParticleTypes.BLOCK, ground), position().subtract(facing().scale(0.7)).add(0, 0.1, 0), 4, 0.15);
+				}
+			}
 			case SHAKE -> {
 				if (t > 4 && t < current.ticks - 4) {
 					particles(ParticleTypes.SPLASH, position().add(0, getBbHeight() * 0.6, 0), 6, getBbWidth() * 0.4);
@@ -628,6 +667,13 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 					startZoomies(100 + random.nextInt(60));
 				}
 			}
+			case POOP -> {
+				// post-poop zoomies are a real thing
+				boolean wild = getPersonality() == LunaPersonality.GOOFY || getPersonality() == LunaPersonality.PLAYFUL;
+				if (random.nextFloat() < (wild ? 0.5f : 0.2f)) {
+					startZoomies(80 + random.nextInt(60));
+				}
+			}
 			case SHAKE -> {
 				// the classic post-bath zoomies
 				boolean wild = getPersonality() == LunaPersonality.GOOFY || getPersonality() == LunaPersonality.PLAYFUL;
@@ -651,6 +697,24 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		for (ItemStack gift : table.getRandomItems(params)) {
 			spawnAtLocation(gift, 0.3f);
 		}
+	}
+
+	/** Leaves a little something behind her. */
+	private void doBusiness() {
+		digestTicks = -1;
+		playSound(LunaSounds.POOP.get(), 0.8f, isBaby() ? 1.4f : 1.0f);
+		Vec3 behind = position().subtract(facing().scale(0.55));
+		BlockPos pos = BlockPos.containing(behind.x, getY() + 0.01, behind.z);
+		BlockState poop = LunaBlocks.DOG_POOP.get().defaultBlockState();
+		if (level().getBlockState(pos).canBeReplaced() && level().getFluidState(pos).isEmpty() && poop.canSurvive(level(), pos)) {
+			level().setBlockAndUpdate(pos, poop);
+		} else {
+			spawnAtLocation(new ItemStack(LunaItems.DOG_POOP.get()), 0.1f);
+		}
+	}
+
+	private Vec3 facing() {
+		return Vec3.directionFromRotation(0, getYRot());
 	}
 
 	private static boolean isDiggable(BlockState ground) {
@@ -716,9 +780,16 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 			return;
 		}
 
+		if (!Float.isNaN(bedYaw)) {
+			faceBed();
+		}
+
 		if (petCooldown > 0) petCooldown--;
 		if (pantTicks > 0) pantTicks--;
 		if (hungerTicks > 0) hungerTicks--;
+		if (digestTicks > 0) digestTicks--;
+		// she doesn't only go after meals
+		if (digestTicks < 0 && random.nextInt(24000) == 0) digestTicks = 1;
 
 		if (isInWaterRainOrBubble()) {
 			wet = true;

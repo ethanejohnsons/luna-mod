@@ -33,5 +33,10 @@
 	"subtitles.lunamod.eat": "Luna eats",
 	"subtitles.lunamod.squeak": "Toy squeaks",
 	"subtitles.lunamod.honk": "Rubber chicken honks",
-	"subtitles.lunamod.bowl_fill": "Food bowl filled"
+	"subtitles.lunamod.bowl_fill": "Food bowl filled",
+	"block.lunamod.dog_poop": "Dog Poop",
+	"gamerule.lunaPoops": "Lunas need to poop",
+	"message.lunamod.stepped_in_it": "Ew! You stepped in it.",
+	"subtitles.lunamod.poop": "Luna does her business",
+	"subtitles.lunamod.squish": "Something squishes"
 }

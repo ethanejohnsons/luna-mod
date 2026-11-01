@@ -17,7 +17,8 @@ public enum LunaAction {
 	EAT("eat", 40),
 	PLAY_BOW("play_bow", 26),
 	SHAKE("shake", 26),
-	STRETCH("stretch", 48);
+	STRETCH("stretch", 48),
+	POOP("poop", 88);
 
 	public final String animation;
 	public final int ticks;

@@ -1,0 +1,137 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"poop": "lunamod:block/dog_poop",
+		"particle": "lunamod:block/dog_poop"
+	},
+	"elements": [
+		{
+			"from": [
+				5,
+				0,
+				5
+			],
+			"to": [
+				11,
+				1.5,
+				11
+			],
+			"faces": {
+				"north": {
+					"texture": "#poop"
+				},
+				"south": {
+					"texture": "#poop"
+				},
+				"east": {
+					"texture": "#poop"
+				},
+				"west": {
+					"texture": "#poop"
+				},
+				"up": {
+					"texture": "#poop"
+				},
+				"down": {
+					"texture": "#poop"
+				}
+			}
+		},
+		{
+			"from": [
+				5.5,
+				1.5,
+				5.5
+			],
+			"to": [
+				10.5,
+				2.5,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#poop"
+				},
+				"south": {
+					"texture": "#poop"
+				},
+				"east": {
+					"texture": "#poop"
+				},
+				"west": {
+					"texture": "#poop"
+				},
+				"up": {
+					"texture": "#poop"
+				},
+				"down": {
+					"texture": "#poop"
+				}
+			}
+		},
+		{
+			"from": [
+				6.5,
+				2.5,
+				6.5
+			],
+			"to": [
+				9.5,
+				3.5,
+				9.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#poop"
+				},
+				"south": {
+					"texture": "#poop"
+				},
+				"east": {
+					"texture": "#poop"
+				},
+				"west": {
+					"texture": "#poop"
+				},
+				"up": {
+					"texture": "#poop"
+				},
+				"down": {
+					"texture": "#poop"
+				}
+			}
+		},
+		{
+			"from": [
+				7.5,
+				3.5,
+				7
+			],
+			"to": [
+				8.5,
+				4.5,
+				8
+			],
+			"faces": {
+				"north": {
+					"texture": "#poop"
+				},
+				"south": {
+					"texture": "#poop"
+				},
+				"east": {
+					"texture": "#poop"
+				},
+				"west": {
+					"texture": "#poop"
+				},
+				"up": {
+					"texture": "#poop"
+				},
+				"down": {
+					"texture": "#poop"
+				}
+			}
+		}
+	]
+}
