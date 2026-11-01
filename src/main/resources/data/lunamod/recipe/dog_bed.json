@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"W W",
+		"WWW"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		}
+	},
+	"result": {
+		"id": "lunamod:dog_bed",
+		"count": 1
+	}
+}

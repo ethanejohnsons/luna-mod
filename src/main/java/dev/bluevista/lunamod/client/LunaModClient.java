@@ -1,6 +1,7 @@
 package dev.bluevista.lunamod.client;
 
 import dev.bluevista.lunamod.LunaMod;
+import dev.bluevista.lunamod.registry.LunaEntities;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -14,7 +15,7 @@ public class LunaModClient {
 	}
 
 	private void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerEntityRenderer(LunaMod.LUNA.get(), LunaEntityRenderer::new);
+		event.registerEntityRenderer(LunaEntities.LUNA.get(), LunaEntityRenderer::new);
 	}
 
 }

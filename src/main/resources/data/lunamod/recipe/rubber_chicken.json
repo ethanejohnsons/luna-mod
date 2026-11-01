@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		{
+			"item": "minecraft:feather"
+		},
+		{
+			"item": "minecraft:yellow_dye"
+		},
+		{
+			"item": "minecraft:slime_ball"
+		}
+	],
+	"result": {
+		"id": "lunamod:rubber_chicken",
+		"count": 1
+	}
+}

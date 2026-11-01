@@ -19,7 +19,7 @@
 					"name": "root",
 					"pivot": [
 						0,
-						0,
+						10,
 						0
 					]
 				},
@@ -115,6 +115,15 @@
 						}
 					],
 					"parent": "neck"
+				},
+				{
+					"name": "mouth",
+					"parent": "head",
+					"pivot": [
+						0,
+						9.5,
+						-15.5
+					]
 				},
 				{
 					"name": "rightear",

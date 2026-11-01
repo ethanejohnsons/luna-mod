@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		{
+			"item": "minecraft:bone"
+		},
+		{
+			"item": "minecraft:slime_ball"
+		},
+		{
+			"item": "minecraft:pink_dye"
+		}
+	],
+	"result": {
+		"id": "lunamod:squeaky_bone",
+		"count": 1
+	}
+}

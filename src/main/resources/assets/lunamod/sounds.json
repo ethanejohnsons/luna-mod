@@ -2,16 +2,133 @@
 	"woof": {
 		"sounds": [
 			"lunamod:woof"
-		]
+		],
+		"subtitle": "subtitles.lunamod.woof"
 	},
 	"hurt": {
 		"sounds": [
 			"lunamod:hurt"
-		]
+		],
+		"subtitle": "subtitles.lunamod.hurt"
 	},
 	"death": {
 		"sounds": [
 			"lunamod:death"
-		]
+		],
+		"subtitle": "subtitles.lunamod.death"
+	},
+	"pant": {
+		"sounds": [
+			{
+				"name": "entity.wolf.pant",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.pant"
+	},
+	"whine": {
+		"sounds": [
+			{
+				"name": "entity.wolf.whine",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.whine"
+	},
+	"growl": {
+		"sounds": [
+			{
+				"name": "entity.wolf.growl",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.growl"
+	},
+	"howl": {
+		"sounds": [
+			{
+				"name": "entity.wolf.howl",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.howl"
+	},
+	"shake": {
+		"sounds": [
+			{
+				"name": "entity.wolf.shake",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.shake"
+	},
+	"sneeze": {
+		"sounds": [
+			{
+				"name": "entity.panda.sneeze",
+				"type": "event",
+				"pitch": 1.3
+			}
+		],
+		"subtitle": "subtitles.lunamod.sneeze"
+	},
+	"sniff": {
+		"sounds": [
+			{
+				"name": "entity.fox.sniff",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.sniff"
+	},
+	"snore": {
+		"sounds": [
+			{
+				"name": "entity.fox.sleep",
+				"type": "event",
+				"pitch": 0.8
+			}
+		],
+		"subtitle": "subtitles.lunamod.snore"
+	},
+	"eat": {
+		"sounds": [
+			{
+				"name": "entity.fox.eat",
+				"type": "event"
+			}
+		],
+		"subtitle": "subtitles.lunamod.eat"
+	},
+	"squeak": {
+		"sounds": [
+			{
+				"name": "entity.bat.ambient",
+				"type": "event",
+				"pitch": 1.6,
+				"volume": 0.6
+			}
+		],
+		"subtitle": "subtitles.lunamod.squeak"
+	},
+	"honk": {
+		"sounds": [
+			{
+				"name": "entity.chicken.hurt",
+				"type": "event",
+				"pitch": 0.6
+			}
+		],
+		"subtitle": "subtitles.lunamod.honk"
+	},
+	"bowl_fill": {
+		"sounds": [
+			{
+				"name": "block.chain.place",
+				"type": "event",
+				"pitch": 1.5
+			}
+		],
+		"subtitle": "subtitles.lunamod.bowl_fill"
 	}
 }

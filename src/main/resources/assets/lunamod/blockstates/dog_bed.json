@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "lunamod:block/dog_bed"
+		},
+		"facing=east": {
+			"model": "lunamod:block/dog_bed",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "lunamod:block/dog_bed",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "lunamod:block/dog_bed",
+			"y": 270
+		}
+	}
+}

@@ -1,0 +1,37 @@
+package dev.bluevista.lunamod.registry;
+
+import dev.bluevista.lunamod.LunaMod;
+import dev.bluevista.lunamod.item.DogToyItem;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class LunaItems {
+
+	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LunaMod.MODID);
+
+	public static final DeferredItem<Item> LUNA_SPAWN_EGG = ITEMS.register("luna_spawn_egg", () ->
+		new DeferredSpawnEggItem(LunaEntities.LUNA, FastColor.ARGB32.color(255, 210, 209, 183), FastColor.ARGB32.color(255, 80, 64, 50), new Item.Properties())
+	);
+
+	// edible by players too, if they insist
+	public static final DeferredItem<Item> DOG_TREAT = ITEMS.registerSimpleItem("dog_treat", new Item.Properties()
+		.food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.1f).build()));
+
+	public static final DeferredItem<DogToyItem> TENNIS_BALL = ITEMS.register("tennis_ball", () ->
+		new DogToyItem(1.25f, LunaSounds.SQUEAK, new Item.Properties().stacksTo(16)));
+	public static final DeferredItem<DogToyItem> SQUEAKY_BONE = ITEMS.register("squeaky_bone", () ->
+		new DogToyItem(0.9f, LunaSounds.SQUEAK, new Item.Properties().stacksTo(16)));
+	public static final DeferredItem<DogToyItem> ROPE_TOY = ITEMS.register("rope_toy", () ->
+		new DogToyItem(0.8f, null, new Item.Properties().stacksTo(16)));
+	public static final DeferredItem<DogToyItem> RUBBER_CHICKEN = ITEMS.register("rubber_chicken", () ->
+		new DogToyItem(0.95f, LunaSounds.HONK, new Item.Properties().stacksTo(16)));
+
+	public static final DeferredItem<BlockItem> FOOD_BOWL = ITEMS.registerSimpleBlockItem(LunaBlocks.FOOD_BOWL);
+	public static final DeferredItem<BlockItem> DOG_BED = ITEMS.registerSimpleBlockItem(LunaBlocks.DOG_BED);
+
+}
