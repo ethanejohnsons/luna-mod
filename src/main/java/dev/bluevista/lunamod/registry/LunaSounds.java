@@ -7,8 +7,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * woof, hurt and death are Luna's own recordings. The rest point at vanilla sounds in sounds.json
- * until real ones are recorded, so swapping one in is just a sounds.json edit.
+ * woof, hurt and death are Luna's own recordings. The rest are CC0 clips from freesound.org, trimmed to
+ * mono Ogg Vorbis (see CREDITS.md). Events with several files in sounds.json pick a variant at random,
+ * so adding or swapping a recording is just a sounds.json edit.
  */
 public class LunaSounds {
 
@@ -31,6 +32,8 @@ public class LunaSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> BOWL_FILL = register("bowl_fill");
 	public static final DeferredHolder<SoundEvent, SoundEvent> POOP = register("poop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SQUISH = register("squish");
+	public static final DeferredHolder<SoundEvent, SoundEvent> STEP = register("step");
+	public static final DeferredHolder<SoundEvent, SoundEvent> DIG = register("dig");
 
 	private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
 		return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(LunaMod.id(name)));

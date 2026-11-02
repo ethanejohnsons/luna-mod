@@ -180,10 +180,14 @@ SIT = {
     ("neck", "rotation"): V(17, 0, 0),
 }
 
+# Lying legs sit out to the sides of the body; any face flush with the belly or flanks z-fights,
+# and the body's breathing scale would push through them
 LIE = {
     ("root", "position"): V(0, -5.5, 0),
-    ("leg0", "rotation"): V(86, 0, -8), ("leg1", "rotation"): V(86, 0, 8),
-    ("leg2", "rotation"): V(-86, 0, 0), ("leg3", "rotation"): V(-86, 0, 0),
+    ("leg0", "rotation"): V(86, 14, -8), ("leg1", "rotation"): V(86, -14, 8),
+    ("leg0", "position"): V(-1.2, 0.3, 0), ("leg1", "position"): V(1.2, 0.3, 0),
+    ("leg2", "rotation"): V(-86, -12, 0), ("leg3", "rotation"): V(-86, 12, 0),
+    ("leg2", "position"): V(-1.0, 0.3, 0), ("leg3", "position"): V(1.0, 0.3, 0),
 }
 
 SLEEP = {
@@ -315,7 +319,9 @@ def lie_down():
 
     # Hind legs can't swing from tucked-forward to splayed-back through the ground, so they
     # go around the outside: out sideways at hip height, sweep back, then roll flat.
-    def hind(side):
+    def hind(leg, side):
+        lying = pose_get(LIE, leg, "rotation")
+
         def fn(t):
             if t < 0.35:
                 return mix(V(), pose_get(SIT, "leg0", "rotation"), ramp(t, 0.0, 0.35))
@@ -326,11 +332,11 @@ def lie_down():
                 return V(sx + (out[0] - sx) * ramp(t, 0.38, 0.55), 0, out[2] * ramp(t, 0.35, 0.45))
             if t < 0.8:
                 return mix(out, V(86, 0, side * 85), ramp(t, 0.55, 0.8))
-            return mix(V(86, 0, side * 85), V(86, 0, -side * 8), ramp(t, 0.8, 0.9))
+            return mix(V(86, 0, side * 85), lying, ramp(t, 0.8, 0.9))
         return fn
 
-    a.rot("leg0", hind(1))
-    a.rot("leg1", hind(-1))
+    a.rot("leg0", hind("leg0", 1))
+    a.rot("leg1", hind("leg1", -1))
     return a
 
 

@@ -17,7 +17,6 @@
 	"personality.lunamod.foodie": "a Foodie",
 	"personality.lunamod.clingy": "Clingy",
 	"message.lunamod.tamed": "%s is now your best friend! She seems %s.",
-	"message.lunamod.pet": "%s (%s) loves the pets!",
 	"message.lunamod.found_you": "You hear a distant woof... something is coming to find you!",
 	"subtitles.lunamod.woof": "Luna woofs",
 	"subtitles.lunamod.hurt": "Luna yelps",
@@ -36,7 +35,7 @@
 	"subtitles.lunamod.bowl_fill": "Food bowl filled",
 	"block.lunamod.dog_poop": "Dog Poop",
 	"gamerule.lunaPoops": "Lunas need to poop",
-	"message.lunamod.stepped_in_it": "Ew! You stepped in it.",
 	"subtitles.lunamod.poop": "Luna does her business",
-	"subtitles.lunamod.squish": "Something squishes"
+	"subtitles.lunamod.squish": "Something squishes",
+	"subtitles.lunamod.dig": "Luna digs"
 }

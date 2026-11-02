@@ -14,7 +14,8 @@
 					"condition": "minecraft:block_state_property",
 					"block": "lunamod:dog_bed",
 					"properties": {
-						"part": "head"
+						"part": "head",
+						"right": "false"
 					}
 				},
 				{

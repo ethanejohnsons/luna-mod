@@ -33,6 +33,8 @@ public class LunaRestGoal extends Goal {
 	private int restTicks;
 	private int sleepDelay;
 	private boolean overnight;
+	/** Naps that start at night end soon after sunrise, however long they were meant to be. */
+	private boolean startedAtNight;
 	private boolean finished;
 
 	public LunaRestGoal(LunaEntity luna) {
@@ -60,13 +62,23 @@ public class LunaRestGoal extends Goal {
 	}
 
 	private boolean isBedtime() {
-		return luna.isTame() && luna.level().isNight();
+		return luna.isTame() && isSleepTime();
+	}
+
+	/**
+	 * The hours players can use a bed in clear weather. Going by the clock rather than Level.isNight means a
+	 * daytime thunderstorm doesn't count as night, and /time set day wakes everyone straight away.
+	 */
+	private boolean isSleepTime() {
+		long time = luna.level().getDayTime() % 24000;
+		return !luna.level().dimensionType().hasFixedTime() && time >= 12542 && time < 23460;
 	}
 
 	@Override
 	public void start() {
 		finished = false;
 		overnight = isBedtime();
+		startedAtNight = isSleepTime();
 		bedSpot = null;
 		inBed = null;
 		findBed().ifPresent(pos -> {
@@ -141,8 +153,14 @@ public class LunaRestGoal extends Goal {
 			luna.setRestState(LunaEntity.RestState.SLEEP);
 		}
 
-		if (overnight && luna.level().isNight()) {
-			restTicks = Math.max(restTicks, 20);
+		if (isSleepTime()) {
+			if (overnight) {
+				restTicks = Math.max(restTicks, 20);
+			}
+		} else if (startedAtNight) {
+			// morning: up within a few seconds, not all at once
+			startedAtNight = false;
+			restTicks = Math.min(restTicks, 20 + luna.getRandom().nextInt(60));
 		}
 
 		if (--restTicks <= 0) {

@@ -6,6 +6,7 @@ import dev.bluevista.lunamod.entity.LunaEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.item.ItemStack;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.BlockAndItemGeoLayer;
@@ -19,6 +20,13 @@ public class LunaEntityRenderer extends GeoEntityRenderer<LunaEntity> {
 		super(context, new LunaModel());
 		this.shadowRadius = 0.4f;
 		addRenderLayer(new MouthItemLayer(this));
+	}
+
+	@Override
+	public void scaleModelForRender(float widthScale, float heightScale, PoseStack poseStack, LunaEntity luna, BakedGeoModel model, boolean isReRender, float partialTick, int packedLight, int packedOverlay) {
+		// puppies are half size (LunaModel gives them a bigger head to go with it)
+		float age = luna.isBaby() ? 0.5f : 1.0f;
+		super.scaleModelForRender(widthScale * age, heightScale * age, poseStack, luna, model, isReRender, partialTick, packedLight, packedOverlay);
 	}
 
 	/** Whatever she's carrying (usually a toy) sits in her mouth. */

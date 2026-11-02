@@ -1,33 +1,63 @@
 {
 	"variants": {
-		"facing=north,part=head": {
-			"model": "lunamod:block/dog_bed_head"
+		"facing=north,part=head,right=false": {
+			"model": "lunamod:block/dog_bed_head_left"
 		},
-		"facing=north,part=foot": {
-			"model": "lunamod:block/dog_bed_foot"
+		"facing=north,part=head,right=true": {
+			"model": "lunamod:block/dog_bed_head_right"
 		},
-		"facing=east,part=head": {
-			"model": "lunamod:block/dog_bed_head",
+		"facing=north,part=foot,right=false": {
+			"model": "lunamod:block/dog_bed_foot_left"
+		},
+		"facing=north,part=foot,right=true": {
+			"model": "lunamod:block/dog_bed_foot_right"
+		},
+		"facing=east,part=head,right=false": {
+			"model": "lunamod:block/dog_bed_head_left",
 			"y": 90
 		},
-		"facing=east,part=foot": {
-			"model": "lunamod:block/dog_bed_foot",
+		"facing=east,part=head,right=true": {
+			"model": "lunamod:block/dog_bed_head_right",
 			"y": 90
 		},
-		"facing=south,part=head": {
-			"model": "lunamod:block/dog_bed_head",
+		"facing=east,part=foot,right=false": {
+			"model": "lunamod:block/dog_bed_foot_left",
+			"y": 90
+		},
+		"facing=east,part=foot,right=true": {
+			"model": "lunamod:block/dog_bed_foot_right",
+			"y": 90
+		},
+		"facing=south,part=head,right=false": {
+			"model": "lunamod:block/dog_bed_head_left",
 			"y": 180
 		},
-		"facing=south,part=foot": {
-			"model": "lunamod:block/dog_bed_foot",
+		"facing=south,part=head,right=true": {
+			"model": "lunamod:block/dog_bed_head_right",
 			"y": 180
 		},
-		"facing=west,part=head": {
-			"model": "lunamod:block/dog_bed_head",
+		"facing=south,part=foot,right=false": {
+			"model": "lunamod:block/dog_bed_foot_left",
+			"y": 180
+		},
+		"facing=south,part=foot,right=true": {
+			"model": "lunamod:block/dog_bed_foot_right",
+			"y": 180
+		},
+		"facing=west,part=head,right=false": {
+			"model": "lunamod:block/dog_bed_head_left",
 			"y": 270
 		},
-		"facing=west,part=foot": {
-			"model": "lunamod:block/dog_bed_foot",
+		"facing=west,part=head,right=true": {
+			"model": "lunamod:block/dog_bed_head_right",
+			"y": 270
+		},
+		"facing=west,part=foot,right=false": {
+			"model": "lunamod:block/dog_bed_foot_left",
+			"y": 270
+		},
+		"facing=west,part=foot,right=true": {
+			"model": "lunamod:block/dog_bed_foot_right",
 			"y": 270
 		}
 	}

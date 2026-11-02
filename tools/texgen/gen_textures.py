@@ -194,46 +194,39 @@ def kibble():
     return img
 
 
+def fur_tex(seed, base, strand, tip, strands):
+    """Light grey faux fur: soft vertical strands that wrap around, so the texture tiles."""
+    rng = random.Random(seed)
+    shade = [[0.0] * 16 for _ in range(16)]
+    for _ in range(strands):
+        x, y, length = rng.randrange(16), rng.randrange(16), rng.randint(3, 6)
+        dark = rng.random() < 0.55
+        lean = rng.choice((-1, 0, 0, 1))
+        for i in range(length):
+            px, py = (x + (i * lean) // 3) % 16, (y + i) % 16
+            shade[py][px] += -1.0 if dark else 0.8
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = max(-1.0, min(1.0, shade[y][x]))
+            c = mix_rgb(base, strand, -v) if v < 0 else mix_rgb(base, tip, v)
+            d = rng.randint(-3, 3)
+            img.putpixel((x, y), tuple(max(0, min(255, int(ch + d))) for ch in c) + (255,))
+    return img
+
+
+def mix_rgb(a, b, f):
+    return tuple(x + (y - x) * f for x, y in zip(a, b))
+
+
 def dog_bed_fabric():
-    def fn(x, y, rng):
-        weave = (x + y) % 2 == 0
-        stripe = y % 8 in (0, 1)
-        if stripe:
-            return (235, 220, 200)
-        return (175, 45, 45) if weave else (150, 35, 38)
-
-    return noise_tex(None, 5, 2, fn)
-
-
-PAW = [
-    "................",
-    "................",
-    "................",
-    ".....##...##....",
-    ".....##...##....",
-    "...#.........#..",
-    "..##..###...##..",
-    "......#####.....",
-    ".....#######....",
-    ".....#######....",
-    "......#####.....",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-]
+    # the plush rim: grey with darker roots showing between the strands
+    return fur_tex(5, (205, 207, 210), (160, 162, 167), (232, 233, 235), 34)
 
 
 def dog_bed_cushion():
-    def fn(x, y, rng):
-        if PAW[y][x] == "#":
-            return (200, 165, 125)
-        if x in (0, 15) or y in (0, 15):
-            return (215, 195, 165)
-        return (238, 222, 192)
-
-    return noise_tex(None, 4, 5, fn)
+    # the middle is flatter and paler, with only a few strands
+    return fur_tex(4, (226, 227, 229), (196, 198, 202), (242, 243, 244), 14)
 
 
 if __name__ == "__main__":

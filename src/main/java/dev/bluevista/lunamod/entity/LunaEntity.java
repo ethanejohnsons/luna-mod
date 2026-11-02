@@ -478,7 +478,6 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		particles(ParticleTypes.HEART, position().add(0, 0.9, 0), 3, 0.3);
 		playSound(LunaSounds.PANT.get(), 0.8f, getVoicePitch());
 		pantTicks = 200;
-		player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.lunamod.pet", getDisplayName(), getPersonality().getDisplayName()), true);
 
 		float flopChance = switch (getPersonality()) {
 			case GOOFY -> 0.5f;
@@ -624,7 +623,10 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 			case DIG -> {
 				BlockState ground = level().getBlockState(blockPosition().below());
 				if (t > 6 && t < 50 && t % 5 == 0) {
-					playSound(ground.getSoundType().getHitSound(), 0.6f, 0.8f + random.nextFloat() * 0.4f);
+					playSound(ground.getSoundType().getHitSound(), 0.4f, 0.8f + random.nextFloat() * 0.4f);
+					if (t % 10 == 0) {
+						playSound(LunaSounds.DIG.get(), 0.8f, 0.9f + random.nextFloat() * 0.2f);
+					}
 					particles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getEyePosition().add(getLookAngle().scale(0.5)).subtract(0, 0.4, 0), 6, 0.2);
 				}
 			}
@@ -926,6 +928,10 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	@Override
 	protected void playStepSound(BlockPos pos, BlockState state) {
 		this.playSound(SoundEvents.WOLF_STEP, 0.15f, 1.0f);
+		// her collar jingles every few steps
+		if (random.nextInt(3) == 0) {
+			this.playSound(LunaSounds.STEP.get(), 0.5f, 0.9f + random.nextFloat() * 0.2f);
+		}
 	}
 
 	@Override

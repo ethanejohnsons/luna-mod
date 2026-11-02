@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -73,7 +72,6 @@ public class DogPoopBlock extends Block {
 		}
 		level.playSound(null, pos, LunaSounds.SQUISH.get(), SoundSource.BLOCKS, 1.0f, 0.8f + level.random.nextFloat() * 0.3f);
 		((ServerLevel) level).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, 8, 0.2, 0.05, 0.2, 0.0);
-		player.displayClientMessage(Component.translatable("message.lunamod.stepped_in_it"), true);
 	}
 
 	@Override
