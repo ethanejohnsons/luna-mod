@@ -9,7 +9,7 @@
 	"block.lunamod.food_bowl": "Food Bowl",
 	"block.lunamod.dog_bed": "Dog Bed",
 	"itemGroup.lunamod": "Luna Mod",
-	"gamerule.lunaFindsYou": "A Luna comes to find each new player",
+	"gamerule.lunaFindsYou": "A stray Luna finds each player's dog bed and full food bowl",
 	"personality.lunamod.playful": "Playful",
 	"personality.lunamod.sleepy": "Sleepy",
 	"personality.lunamod.goofy": "Goofy",
@@ -17,7 +17,7 @@
 	"personality.lunamod.foodie": "a Foodie",
 	"personality.lunamod.clingy": "Clingy",
 	"message.lunamod.tamed": "%s is now your best friend! She seems %s.",
-	"message.lunamod.found_you": "You hear a distant woof... something is coming to find you!",
+	"message.lunamod.found_you": "You hear a distant woof... something smells your food bowl!",
 	"subtitles.lunamod.woof": "Luna woofs",
 	"subtitles.lunamod.hurt": "Luna yelps",
 	"subtitles.lunamod.death": "Luna dies",
@@ -37,5 +37,13 @@
 	"gamerule.lunaPoops": "Lunas need to poop",
 	"subtitles.lunamod.poop": "Luna does her business",
 	"subtitles.lunamod.squish": "Something squishes",
-	"subtitles.lunamod.dig": "Luna digs"
+	"subtitles.lunamod.dig": "Luna digs",
+	"block.lunamod.poop_smear": "Poop Smear",
+	"block.lunamod.food_bowl.tooltip": "Fill it with meat or treats and set it near a dog bed. A stray might smell it...",
+	"block.lunamod.dog_bed.tooltip": "Set it near a food bowl with food in it. A stray might come looking...",
+	"block.lunamod.dog_poop.tooltip": "Hold use and drag to smear it on things. Sneak to set it down.",
+	"item.lunamod.tennis_ball.tooltip": "Throw it for Luna to fetch. Sneak to squeak it.",
+	"item.lunamod.squeaky_bone.tooltip": "Throw it for Luna to fetch. Sneak to squeak it.",
+	"item.lunamod.rubber_chicken.tooltip": "Throw it for Luna to fetch. Sneak to honk it.",
+	"item.lunamod.rope_toy.tooltip": "Use on Luna for tug of war: walk backwards to win!"
 }

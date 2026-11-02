@@ -1,50 +1,80 @@
 """Generates the 2x2 dog bed's block models, blockstate and item model.
 
-The bed is a round, plush donut bed. Each quarter is modelled for facing=north (HEAD end to the north,
-LEFT half to the west) and the blockstate rotates it. Every face gets an explicit UV so the item model,
-whose quarters sit outside the 0-16 range, samples the right texels.
-Run from anywhere: python tools/modelgen/gen_dog_bed.py
+The bed is a plush, rounded-square donut bed: a domed bolster all the way round (lower at the FOOT end,
+where Luna steps in) around a flat cushion. It's described as a 32x32 heightmap, and each quarter is
+built from that with neighbouring columns of the same height merged into boxes. Each quarter is
+modelled for facing=north (HEAD end to the north, LEFT half to the west) and the blockstate rotates it.
+Every face gets an explicit UV so the item model, whose quarters sit outside the 0-16 range, samples
+the right texels. Run from anywhere: python tools/modelgen/gen_dog_bed.py
 """
 import json
+import math
 import os
 
 ASSETS = os.path.join(os.path.dirname(__file__), "../../src/main/resources/assets/lunamod")
 
-import math
-
-# A round donut bed 32px across, centred where the four quarters meet
-OUTER_R = 16     # outside of the plush rim
-SLOPE_R = 12.5   # where the rim's top starts rounding down into the middle
-INNER_R = 10     # edge of the cushion
-RIM_H = 8
-SLOPE_H = 6
+SIZE = 32           # the whole bed, in pixels
+CORNER_R = 9        # rounding of the outer corners
+BOLSTER_W = 7       # how far in from the outside the bolster reaches
+BOLSTER_H = 8.5     # top of the bolster's dome
+EDGE_H = 2.5        # where the dome meets the ground on the outside
 CUSHION_H = 3
-BAND = 2         # the circle is built from slices this many pixels deep
+FRONT_DIP = 0.4     # how much lower the bolster is at the FOOT end
 
 
-def half_width(r, d):
-    return math.sqrt(r * r - d * d) if d < r else 0.0
+def smoothstep(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
 
 
-def snap(v):
-    return round(v * 2) / 2
+def inside_distance(x, z):
+    """Distance in from the edge of the rounded square, negative outside it."""
+    half = SIZE / 2
+    qx = abs(x - half) - (half - CORNER_R)
+    qz = abs(z - half) - (half - CORNER_R)
+    outside = math.hypot(max(qx, 0), max(qz, 0)) + min(max(qx, qz), 0)
+    return CORNER_R - outside
+
+
+def column(x, z):
+    """(height, is_cushion) of the pixel column at bed coordinates x, z (HEAD end at z=0)."""
+    d = inside_distance(x + 0.5, z + 0.5)
+    if d < 0:
+        return 0, False
+    if d >= BOLSTER_W:
+        return CUSHION_H, True
+    t = d / BOLSTER_W
+    dome = math.sqrt(max(0.0, 1 - (2 * t - 1) ** 2))
+    dip = 1 - FRONT_DIP * smoothstep(SIZE * 0.55, SIZE * 0.9, z + 0.5)
+    return max(CUSHION_H, round(EDGE_H + (BOLSTER_H - EDGE_H) * dome * dip)), False
 
 
 def boxes(part, right):
     """(from, to, cushion_top) boxes for one quarter, in block pixels."""
-    # the bed's centre is the corner this quarter shares with the other three
-    cx = 0 if right else 16
-    cz = 16 if part == "head" else 0
-    out = []
-    for z0 in range(0, 16, BAND):
-        d = abs(z0 + BAND / 2 - cz)
-        rings = ((0, INNER_R, CUSHION_H, True), (INNER_R, SLOPE_R, SLOPE_H, False), (SLOPE_R, OUTER_R, RIM_H, False))
-        for r0, r1, h, top in rings:
-            w0, w1 = snap(half_width(r0, d)), snap(half_width(r1, d))
-            if w1 - w0 < 0.5:
-                continue
-            x0, x1 = (cx - w1, cx - w0) if cx == 16 else (cx + w0, cx + w1)
-            out.append(((x0, 0, z0), (x1, h, z0 + BAND), top))
+    ox = 16 if right else 0
+    oz = 16 if part == "foot" else 0
+    rows = []
+    for z in range(16):
+        runs, x = [], 0
+        while x < 16:
+            cell = column(ox + x, oz + z)
+            x1 = x
+            while x1 < 16 and column(ox + x1, oz + z) == cell:
+                x1 += 1
+            if cell[0] > 0:
+                runs.append((x, x1, cell))
+            x = x1
+        rows.append(runs)
+    # merge identical runs on consecutive rows into one box
+    out, open_runs = [], {}
+    for z, runs in enumerate(rows + [[]]):
+        keys = set(runs)
+        for key in list(open_runs):
+            if key not in keys:
+                x0, x1, (h, cushion) = key
+                out.append(((x0, 0, open_runs.pop(key)), (x1, h, z), cushion))
+        for key in runs:
+            open_runs.setdefault(key, z)
     return out
 
 

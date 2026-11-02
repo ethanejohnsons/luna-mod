@@ -4,6 +4,7 @@ import dev.bluevista.lunamod.LunaMod;
 import dev.bluevista.lunamod.block.DogBedBlock;
 import dev.bluevista.lunamod.block.DogPoopBlock;
 import dev.bluevista.lunamod.block.FoodBowlBlock;
+import dev.bluevista.lunamod.block.PoopSmearBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -33,6 +34,18 @@ public class LunaBlocks {
 		.instabreak()
 		.noCollission()
 		.noOcclusion()
+		.randomTicks()
+		.sound(SoundType.HONEY_BLOCK)
+		.pushReaction(PushReaction.DESTROY)));
+
+
+	public static final DeferredBlock<PoopSmearBlock> POOP_SMEAR = BLOCKS.register("poop_smear", () -> new PoopSmearBlock(BlockBehaviour.Properties.of()
+		.mapColor(MapColor.COLOR_BROWN)
+		.replaceable()
+		.instabreak()
+		.noCollission()
+		.noOcclusion()
+		.noLootTable()
 		.randomTicks()
 		.sound(SoundType.HONEY_BLOCK)
 		.pushReaction(PushReaction.DESTROY)));

@@ -194,24 +194,43 @@ def kibble():
     return img
 
 
-def fur_tex(seed, base, strand, tip, strands):
-    """Light grey faux fur: soft vertical strands that wrap around, so the texture tiles."""
-    rng = random.Random(seed)
-    shade = [[0.0] * 16 for _ in range(16)]
-    for _ in range(strands):
-        x, y, length = rng.randrange(16), rng.randrange(16), rng.randint(3, 6)
-        dark = rng.random() < 0.55
-        lean = rng.choice((-1, 0, 0, 1))
-        for i in range(length):
-            px, py = (x + (i * lean) // 3) % 16, (y + i) % 16
-            shade[py][px] += -1.0 if dark else 0.8
+def poop_smear():
+    """Smeared poop, painted onto blocks pixel by pixel (see PoopSmearRenderer), so it covers the whole
+    texture and tiles: brown with darker drag streaks running across it and a few lighter wet spots."""
+    rng = random.Random(9)
     img = Image.new("RGBA", (16, 16))
     for y in range(16):
         for x in range(16):
-            v = max(-1.0, min(1.0, shade[y][x]))
-            c = mix_rgb(base, strand, -v) if v < 0 else mix_rgb(base, tip, v)
-            d = rng.randint(-3, 3)
-            img.putpixel((x, y), tuple(max(0, min(255, int(ch + d))) for ch in c) + (255,))
+            # streaks along a shallow diagonal, wrapping so neighbouring blocks line up
+            streak = math.sin((x * 0.35 + y) * math.pi / 4 + math.sin(x * math.pi / 8) * 0.8)
+            c = mix_rgb((112, 74, 40), (82, 52, 28), max(0.0, streak) * 0.8)
+            if rng.random() < 0.08:
+                c = mix_rgb(c, (140, 98, 56), 0.7)
+            d = rng.randint(-4, 4)
+            img.putpixel((x, y), tuple(max(0, min(255, int(v) + d)) for v in c) + (255,))
+    return img
+
+
+def plush_tex(seed, base, dark, light, tuft_contrast):
+    """Soft plush fur: overlapping tufts of slightly different shades, blurred together so no single
+    pixel stands out. Wraps around at the edges, so it tiles."""
+    rng = random.Random(seed)
+    value = [[0.0] * 16 for _ in range(16)]
+    for _ in range(26):
+        cx, cy, r = rng.uniform(0, 16), rng.uniform(0, 16), rng.uniform(1.6, 3.2)
+        amount = rng.uniform(-1, 1) * tuft_contrast
+        for y in range(16):
+            for x in range(16):
+                dx = min(abs(x + 0.5 - cx), 16 - abs(x + 0.5 - cx))
+                dy = min(abs(y + 0.5 - cy), 16 - abs(y + 0.5 - cy))
+                falloff = max(0.0, 1 - math.hypot(dx, dy * 0.8) / r)
+                value[y][x] += amount * falloff
+    img = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = max(-1.0, min(1.0, value[y][x] + rng.uniform(-0.12, 0.12)))
+            c = mix_rgb(base, dark, -v) if v < 0 else mix_rgb(base, light, v)
+            img.putpixel((x, y), tuple(int(ch) for ch in c) + (255,))
     return img
 
 
@@ -220,13 +239,13 @@ def mix_rgb(a, b, f):
 
 
 def dog_bed_fabric():
-    # the plush rim: grey with darker roots showing between the strands
-    return fur_tex(5, (205, 207, 210), (160, 162, 167), (232, 233, 235), 34)
+    # the bolster: soft light grey with a cool tint, like faux fur
+    return plush_tex(5, (208, 209, 213), (178, 180, 186), (232, 233, 236), 0.75)
 
 
 def dog_bed_cushion():
-    # the middle is flatter and paler, with only a few strands
-    return fur_tex(4, (226, 227, 229), (196, 198, 202), (242, 243, 244), 14)
+    # the cushion is a touch paler and flatter
+    return plush_tex(4, (222, 223, 226), (204, 205, 210), (238, 239, 241), 0.5)
 
 
 if __name__ == "__main__":
@@ -234,13 +253,14 @@ if __name__ == "__main__":
                      ("rope_toy", rope_toy), ("rubber_chicken", rubber_chicken), ("dog_poop", dog_poop_item)):
         save(fn(), "item", name)
     for name, fn in (("food_bowl", food_bowl), ("kibble", kibble), ("dog_bed_fabric", dog_bed_fabric),
-                     ("dog_bed_cushion", dog_bed_cushion), ("dog_poop", dog_poop_block)):
+                     ("dog_bed_cushion", dog_bed_cushion), ("dog_poop", dog_poop_block),
+                     ("poop_smear", poop_smear)):
         save(fn(), "block", name)
 
     # contact sheet for eyeballing
     if os.environ.get("SHEET"):
         names = [("item", n) for n in ("tennis_ball", "squeaky_bone", "dog_treat", "rope_toy", "rubber_chicken", "dog_poop")] + \
-                [("block", n) for n in ("food_bowl", "kibble", "dog_bed_fabric", "dog_bed_cushion", "dog_poop")]
+                [("block", n) for n in ("food_bowl", "kibble", "dog_bed_fabric", "dog_bed_cushion", "dog_poop", "poop_smear")]
         sheet = Image.new("RGBA", (len(names) * 18 * 8, 18 * 8), (120, 120, 120, 255))
         for i, (kind, n) in enumerate(names):
             im = Image.open(os.path.join(OUT, kind, n + ".png")).resize((128, 128), Image.NEAREST)

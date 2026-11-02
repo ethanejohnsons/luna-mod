@@ -1,6 +1,7 @@
 package dev.bluevista.lunamod.registry;
 
 import dev.bluevista.lunamod.LunaMod;
+import dev.bluevista.lunamod.item.DescribedBlockItem;
 import dev.bluevista.lunamod.item.DogPoopItem;
 import dev.bluevista.lunamod.item.DogToyItem;
 import net.minecraft.util.FastColor;
@@ -16,7 +17,7 @@ public class LunaItems {
 	public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LunaMod.MODID);
 
 	public static final DeferredItem<Item> LUNA_SPAWN_EGG = ITEMS.register("luna_spawn_egg", () ->
-		new DeferredSpawnEggItem(LunaEntities.LUNA, FastColor.ARGB32.color(255, 210, 209, 183), FastColor.ARGB32.color(255, 80, 64, 50), new Item.Properties())
+		new DeferredSpawnEggItem(LunaEntities.LUNA, FastColor.ARGB32.color(255, 66, 42, 26), FastColor.ARGB32.color(255, 122, 86, 56), new Item.Properties())
 	);
 
 	// edible by players too, if they insist
@@ -32,8 +33,10 @@ public class LunaItems {
 	public static final DeferredItem<DogToyItem> RUBBER_CHICKEN = ITEMS.register("rubber_chicken", () ->
 		new DogToyItem(0.95f, LunaSounds.HONK, new Item.Properties().stacksTo(16)));
 
-	public static final DeferredItem<BlockItem> FOOD_BOWL = ITEMS.registerSimpleBlockItem(LunaBlocks.FOOD_BOWL);
-	public static final DeferredItem<BlockItem> DOG_BED = ITEMS.registerSimpleBlockItem(LunaBlocks.DOG_BED);
+	public static final DeferredItem<BlockItem> FOOD_BOWL = ITEMS.register("food_bowl", () ->
+		new DescribedBlockItem(LunaBlocks.FOOD_BOWL.get(), new Item.Properties()));
+	public static final DeferredItem<BlockItem> DOG_BED = ITEMS.register("dog_bed", () ->
+		new DescribedBlockItem(LunaBlocks.DOG_BED.get(), new Item.Properties()));
 	public static final DeferredItem<DogPoopItem> DOG_POOP = ITEMS.register("dog_poop", () ->
 		new DogPoopItem(LunaBlocks.DOG_POOP.get(), new Item.Properties()));
 

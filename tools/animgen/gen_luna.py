@@ -538,6 +538,24 @@ def play_bow():
     return a
 
 
+def tug():
+    """Tug of war: hips dropped and paws braced out in front, shaking the rope side to side."""
+    P = 0.6
+    a = Anim(P, dt=P / 12)
+    shake = lambda t: wave(t, P / 2)
+    # the root drop, torso tilt and leg angles are matched so all four paws stay on the ground
+    a.pos("root", lambda t: V(0, -1.2, 0))
+    a.rot("torso", lambda t: V(-4, 3 * wave(t, P), 0))
+    for leg in ("leg2", "leg3"):
+        a.rot(leg, lambda t: V(-22, 0, 0))
+    for leg, ph in (("leg0", 0.0), ("leg1", 0.5)):
+        a.rot(leg, lambda t, ph=ph: V(-37 + 3 * wave(t, P, ph), 0, 0))
+    a.rot("neck", lambda t: V(16, 20 * shake(t), 10 * shake(t)))
+    for e in EARS:
+        a.rot(e, lambda t, e=e: ear_rot(e, 25, 10 + 6 * wave(t, P / 2, 0.25)))
+    return a
+
+
 def tail_chase():
     """Three spins after her own tail, head turned back toward it."""
     L = 3.0
@@ -709,6 +727,7 @@ def build_anims():
         "dig": dig(),
         "poop": poop(),
         "beg": beg(),
+        "tug": tug(),
     }
     return {"format_version": "1.8.0", "animations": {k: v.to_json() for k, v in anims.items()}}
 

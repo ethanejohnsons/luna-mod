@@ -9,6 +9,8 @@ import dev.bluevista.lunamod.entity.goal.LunaBusyGoal;
 import dev.bluevista.lunamod.entity.goal.LunaRestGoal;
 import dev.bluevista.lunamod.entity.goal.PoopGoal;
 import dev.bluevista.lunamod.entity.goal.SnackGoal;
+import dev.bluevista.lunamod.entity.goal.StrayComesHomeGoal;
+import dev.bluevista.lunamod.entity.goal.TugGoal;
 import dev.bluevista.lunamod.entity.goal.ZoomiesGoal;
 import dev.bluevista.lunamod.item.DogToyItem;
 import dev.bluevista.lunamod.registry.LunaBlocks;
@@ -90,6 +92,8 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 
 	private static final EntityDataAccessor<Byte> DATA_REST_STATE = SynchedEntityData.defineId(LunaEntity.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Byte> DATA_PERSONALITY = SynchedEntityData.defineId(LunaEntity.class, EntityDataSerializers.BYTE);
+	/** Entity id of the player on the other end of the rope toy, or -1. */
+	private static final EntityDataAccessor<Integer> DATA_TUG_PARTNER = SynchedEntityData.defineId(LunaEntity.class, EntityDataSerializers.INT);
 
 	public static final String ACTION_CONTROLLER = "action";
 	private static final ResourceKey<LootTable> DIG_LOOT = ResourceKey.create(Registries.LOOT_TABLE, LunaMod.id("gameplay/luna_dig"));
@@ -102,6 +106,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	public static final RawAnimation BEG_ANIMATION = RawAnimation.begin().thenPlay("sit_down").thenLoop("beg");
 	public static final RawAnimation LIE_ANIMATION = RawAnimation.begin().thenPlay("lie_down").thenLoop("lie_idle");
 	public static final RawAnimation SLEEP_ANIMATION = RawAnimation.begin().thenPlay("fall_asleep").thenLoop("sleep");
+	public static final RawAnimation TUG_ANIMATION = RawAnimation.begin().thenLoop("tug");
 
 	// tail controller
 	public static final RawAnimation TAIL_RELAXED_ANIMATION = RawAnimation.begin().thenLoop("tail_relaxed");
@@ -134,6 +139,8 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	private boolean zoomiesAfterBow;
 	private int zoomiesTicks;
 	private int howlDelay;
+	/** Ticks until she'll howl again, so a pack doesn't keep setting each other off all night. */
+	private int howlCooldown;
 	private int pantTicks;
 	private int petCooldown;
 	private int hungerTicks;
@@ -143,6 +150,9 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	private boolean lastAmbientWasWoof;
 	/** Which way she faces while resting in a dog bed, or NaN when she isn't in one. */
 	private float bedYaw = Float.NaN;
+	/** The food bowl a stray is on her way to, see StrayComesHomeGoal. */
+	@Nullable
+	private BlockPos strayHome;
 
 	// client, drives animation choice
 	private float groundSpeed;
@@ -162,6 +172,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(1, new TugGoal(this));
 		this.goalSelector.addGoal(1, new LunaBusyGoal(this));
 		this.goalSelector.addGoal(1, new PanicGoal(this, 1.5) {
 			@Override
@@ -172,6 +183,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
 		this.goalSelector.addGoal(2, new ZoomiesGoal(this));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
+		this.goalSelector.addGoal(3, new StrayComesHomeGoal(this));
 		this.goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false));
 		this.goalSelector.addGoal(4, new FetchToyGoal(this));
 		this.goalSelector.addGoal(4, new EatFromBowlGoal(this));
@@ -232,10 +244,32 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		super.defineSynchedData(builder);
 		builder.define(DATA_REST_STATE, (byte) 0);
 		builder.define(DATA_PERSONALITY, (byte) 0);
+		builder.define(DATA_TUG_PARTNER, -1);
 	}
 
 	public RestState getRestState() {
 		return RestState.values()[this.entityData.get(DATA_REST_STATE)];
+	}
+
+	/** Lying down or asleep: she stays put until she gets up. */
+	public boolean isLyingDown() {
+		RestState state = getRestState();
+		return state == RestState.LIE || state == RestState.SLEEP;
+	}
+
+	@Override
+	public void travel(Vec3 input) {
+		if (isLyingDown()) {
+			// no crawling around on her belly, and no sliding off
+			setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
+			input = Vec3.ZERO;
+		}
+		super.travel(input);
+	}
+
+	@Override
+	public boolean isPushable() {
+		return !isLyingDown() && super.isPushable();
 	}
 
 	public void setRestState(RestState state) {
@@ -357,8 +391,14 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		boolean emptyHand = hand == InteractionHand.MAIN_HAND && stack.isEmpty();
 
 		if (level().isClientSide) {
-			boolean handled = isOwnedBy(player) || isFood(stack) || stack.is(LunaItems.DOG_TREAT) || stack.is(Items.BONE) || emptyHand;
+			boolean handled = isOwnedBy(player) || isFood(stack) || stack.is(LunaItems.DOG_TREAT) || stack.is(Items.BONE) || stack.is(LunaItems.ROPE_TOY) || emptyHand;
 			return handled ? InteractionResult.CONSUME : InteractionResult.PASS;
+		}
+
+		// anyone can play tug of war; sneak to hand the rope over instead
+		if (stack.is(LunaItems.ROPE_TOY) && !player.isSecondaryUseActive() && canStartTug()) {
+			startTug(player);
+			return InteractionResult.SUCCESS;
 		}
 
 		if (isTame()) {
@@ -493,6 +533,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	}
 
 	private void toggleSitting() {
+		endTug(null);
 		setOrderedToSit(!isOrderedToSit());
 		jumping = false;
 		navigation.stop();
@@ -537,7 +578,85 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		}
 	}
 
+	// ------------------------------------------------------------------ tug of war
+
+	public boolean isTugging() {
+		return entityData.get(DATA_TUG_PARTNER) >= 0;
+	}
+
+	public int getTugPartnerId() {
+		return entityData.get(DATA_TUG_PARTNER);
+	}
+
+	@Nullable
+	public Player getTugPartner() {
+		int id = entityData.get(DATA_TUG_PARTNER);
+		return id >= 0 && level().getEntity(id) instanceof Player player && player.isAlive() && !player.isSpectator() ? player : null;
+	}
+
+	public static boolean isHoldingRope(Player player) {
+		return player.getMainHandItem().is(LunaItems.ROPE_TOY) || player.getOffhandItem().is(LunaItems.ROPE_TOY);
+	}
+
+	private boolean canStartTug() {
+		return !isTugging() && !isOrderedToSit() && onGround() && !isInWaterOrBubble() && zoomiesTicks == 0 && getTarget() == null;
+	}
+
+	void startTug(Player player) {
+		cancelAction();
+		setRestState(RestState.NONE);
+		dropHeldItem(player);
+		navigation.stop();
+		entityData.set(DATA_TUG_PARTNER, player.getId());
+		playSound(LunaSounds.GROWL.get(), 0.8f, 1.3f);
+	}
+
+	/**
+	 * Ends a game of tug. lunaWon is null when it was cut short (the player let go, walked off, or
+	 * something else came up), in which case nobody wins.
+	 */
+	public void endTug(@Nullable Boolean lunaWon) {
+		Player partner = getTugPartner();
+		if (!isTugging()) {
+			return;
+		}
+		entityData.set(DATA_TUG_PARTNER, -1);
+		if (partner == null || lunaWon == null) {
+			return;
+		}
+		if (lunaWon) {
+			// one last yank and the toy's hers
+			InteractionHand hand = partner.getMainHandItem().is(LunaItems.ROPE_TOY) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+			ItemStack rope = partner.getItemInHand(hand);
+			if (getMainHandItem().isEmpty()) {
+				setItemInHand(InteractionHand.MAIN_HAND, rope.copyWithCount(1));
+				rope.consume(1, partner);
+			}
+			Vec3 yank = new Vec3(getX() - partner.getX(), 0, getZ() - partner.getZ()).normalize().scale(0.6);
+			partner.setDeltaMovement(partner.getDeltaMovement().add(yank.x, 0.25, yank.z));
+			partner.hurtMarked = true;
+			playSound(LunaSounds.WOOF.get(), getSoundVolume(), getVoicePitch());
+			startZoomies(100 + random.nextInt(60));
+		} else {
+			// she wants a rematch
+			pantTicks = 300;
+			startActionIfIdle(LunaAction.PLAY_BOW);
+		}
+		if (!isTame()) {
+			addTrust(partner, 2);
+		}
+	}
+
 	// ------------------------------------------------------------------ actions
+
+	@Nullable
+	public BlockPos getStrayHome() {
+		return strayHome;
+	}
+
+	public void setStrayHome(@Nullable BlockPos home) {
+		this.strayHome = home;
+	}
 
 	public boolean isBusy() {
 		return action != null;
@@ -545,6 +664,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 
 	public boolean canStartAction() {
 		return action == null
+			&& !isTugging()
 			&& getRestState() == RestState.NONE
 			&& !isInSittingPose()
 			&& onGround()
@@ -569,10 +689,14 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 			case SHAKE -> playSound(LunaSounds.SHAKE.get(), getSoundVolume(), getVoicePitch());
 			case FLOP -> playSound(LunaSounds.PANT.get(), 0.8f, getVoicePitch());
 			case HOWL -> {
-				// everyone nearby joins in
-				for (LunaEntity other : level().getEntitiesOfClass(LunaEntity.class, getBoundingBox().inflate(48))) {
-					if (other != this && other.howlDelay == 0 && other.canStartAction()) {
-						other.howlDelay = 10 + random.nextInt(40);
+				// everyone nearby joins in, but someone joining in doesn't set the rest off again
+				boolean joining = howlCooldown < 0;
+				howlCooldown = 3600 + random.nextInt(3600);
+				if (!joining) {
+					for (LunaEntity other : level().getEntitiesOfClass(LunaEntity.class, getBoundingBox().inflate(48))) {
+						if (other != this && other.howlDelay == 0 && other.howlCooldown <= 0 && other.canStartAction()) {
+							other.howlDelay = 10 + random.nextInt(40);
+						}
 					}
 				}
 			}
@@ -739,7 +863,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 			? 1 + (p == LunaPersonality.FOODIE ? 2 : 0) + (p == LunaPersonality.GOOFY || p == LunaPersonality.PLAYFUL ? 1 : 0)
 			: 0;
 		weights[LunaAction.YAWN.ordinal()] = 0.8f + (p == LunaPersonality.SLEEPY ? 4 : 0);
-		weights[LunaAction.HOWL.ordinal()] = night ? (level().getMoonPhase() == 0 ? 5 : 1) + (p == LunaPersonality.BRAVE ? 1 : 0) : 0;
+		weights[LunaAction.HOWL.ordinal()] = night && howlCooldown <= 0 ? (level().getMoonPhase() == 0 ? 2 : 0.5f) + (p == LunaPersonality.BRAVE ? 0.5f : 0) : 0;
 		weights[LunaAction.FLOP.ordinal()] = p == LunaPersonality.GOOFY ? 1 : 0;
 		// play bow leads into the zoomies
 		weights[LunaAction.PLAY_BOW.ordinal()] = switch (p) {
@@ -800,10 +924,14 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 			startAction(LunaAction.SHAKE);
 		}
 
+		if (howlCooldown > 0) {
+			howlCooldown--;
+		}
 		if (action != null) {
 			tickAction();
 		} else if (howlDelay > 0) {
 			if (--howlDelay == 0 && canStartAction()) {
+				howlCooldown = -1;
 				startAction(LunaAction.HOWL);
 			}
 		} else if (random.nextInt(350) == 0 && canStartAction() && getNavigation().isDone()) {
@@ -818,7 +946,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		double dx = getX() - xo;
 		double dz = getZ() - zo;
 		groundSpeed = Mth.lerp(0.4f, groundSpeed, (float) Math.sqrt(dx * dx + dz * dz));
-		walkCycle = !isInSittingPose() && getRestState() == RestState.NONE && !isInWaterOrBubble() && !isAirborne();
+		walkCycle = !isTugging() && !isInSittingPose() && getRestState() == RestState.NONE && !isInWaterOrBubble() && !isAirborne();
 
 		if (hurtTime > 0) {
 			scaredTicks = 100;
@@ -855,6 +983,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	public boolean hurt(DamageSource source, float amount) {
 		boolean hurt = super.hurt(source, amount);
 		if (hurt && !level().isClientSide && isAlive()) {
+			endTug(null);
 			cancelAction();
 			zoomiesTicks = 0;
 			triggerAnim(ACTION_CONTROLLER, "flinch");
@@ -961,6 +1090,9 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	}
 
 	private PlayState movementPredicate(AnimationState<LunaEntity> state) {
+		if (isTugging()) {
+			return state.setAndContinue(TUG_ANIMATION);
+		}
 		if (isInSittingPose()) {
 			return state.setAndContinue(SIT_ANIMATION);
 		}
@@ -984,6 +1116,9 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 	}
 
 	private PlayState tailPredicate(AnimationState<LunaEntity> state) {
+		if (isTugging()) {
+			return state.setAndContinue(TAIL_EXCITED_ANIMATION);
+		}
 		if (isInSittingPose()) {
 			return state.setAndContinue(TAIL_SIT_ANIMATION);
 		}

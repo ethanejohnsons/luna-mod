@@ -31,10 +31,10 @@ public class LunaRegistries {
 		.displayItems((params, output) -> LunaItems.ITEMS.getEntries().forEach(item -> output.accept(item.get())))
 		.build());
 
-	/** Whether a Luna has already come to find this player. */
-	public static final Supplier<AttachmentType<Boolean>> FOUND_BY_LUNA = ATTACHMENT_TYPES.register("found_by_luna", () -> AttachmentType
-		.builder(() -> false)
-		.serialize(Codec.BOOL)
+	/** Game time a stray Luna last came to this player's dog bed and bowl, or 0 if none has yet. */
+	public static final Supplier<AttachmentType<Long>> LAST_STRAY_LUNA = ATTACHMENT_TYPES.register("last_stray_luna", () -> AttachmentType
+		.builder(() -> 0L)
+		.serialize(Codec.LONG)
 		.copyOnDeath()
 		.build());
 
@@ -49,6 +49,7 @@ public class LunaRegistries {
 
 	public static void register(IEventBus modBus) {
 		LunaBlocks.BLOCKS.register(modBus);
+		LunaBlockEntities.BLOCK_ENTITY_TYPES.register(modBus);
 		LunaItems.ITEMS.register(modBus);
 		LunaEntities.ENTITY_TYPES.register(modBus);
 		LunaSounds.SOUND_EVENTS.register(modBus);

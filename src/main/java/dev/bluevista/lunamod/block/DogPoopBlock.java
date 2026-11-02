@@ -18,14 +18,13 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * What Luna leaves behind. Step in it and you'll know (sneak past to avoid it). Left alone it
- * breaks down after a while and fertilizes the ground under it; picked up, it works like bone meal.
+ * What Luna leaves behind. Step in it and you'll know (sneak past to avoid it). Left alone it breaks
+ * down after a while; picked up, it can be smeared on things (see DogPoopItem).
  */
 public class DogPoopBlock extends Block {
 
@@ -83,16 +82,9 @@ public class DogPoopBlock extends Block {
 
 	@Override
 	protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-		// lasts about ten minutes, then feeds whatever it's sitting on
-		if (random.nextInt(8) != 0) {
-			return;
-		}
-		level.removeBlock(pos, false);
-		BlockPos below = pos.below();
-		BlockState ground = level.getBlockState(below);
-		if (ground.getBlock() instanceof BonemealableBlock fertilizable && fertilizable.isValidBonemealTarget(level, below, ground)) {
-			fertilizable.performBonemeal(level, random, below, ground);
-			level.levelEvent(1505, below, 15);
+		// lasts about ten minutes
+		if (random.nextInt(8) == 0) {
+			level.removeBlock(pos, false);
 		}
 	}
 
