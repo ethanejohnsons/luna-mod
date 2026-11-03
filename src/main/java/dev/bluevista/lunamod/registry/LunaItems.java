@@ -8,6 +8,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -39,5 +40,9 @@ public class LunaItems {
 		new DescribedBlockItem(LunaBlocks.DOG_BED.get(), new Item.Properties()));
 	public static final DeferredItem<DogPoopItem> DOG_POOP = ITEMS.register("dog_poop", () ->
 		new DogPoopItem(LunaBlocks.DOG_POOP.get(), new Item.Properties()));
+
+	// a 1 in 10 drop when a grown Luna dies
+	public static final DeferredItem<Item> LUNA_SKULL = ITEMS.registerSimpleItem("luna_skull", new Item.Properties()
+		.rarity(Rarity.UNCOMMON));
 
 }

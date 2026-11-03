@@ -148,6 +148,22 @@ def dog_poop_item():
                           capsule(8, 5, 9.5, 2.8, 0.9)), brown)])
 
 
+def luna_skull():
+    """A dog skull in profile, snout to the right, with the lower jaw hanging slightly open."""
+    bone_c = lambda x, y: (236, 228, 204) if (x + 2 * y) % 9 else (220, 211, 184)
+    hollow = flat((52, 42, 36))
+    tooth = flat((250, 247, 236))
+    return sprite([
+        (union(capsule(4.6, 13.2, 13.4, 12.6, 1.1), capsule(4.6, 13.2, 5.0, 10.6, 1.1)), bone_c),  # lower jaw
+        (union(ellipse(5.4, 6.6, 4.6, 4.1), capsule(8.0, 8.0, 14.0, 8.6, 1.6),
+               capsule(5.0, 3.6, 11.8, 6.4, 1.3), capsule(2.2, 9.4, 5.0, 10.2, 1.3)), bone_c),
+        (capsule(6.4, 11.3, 13.6, 11.0, 0.55), hollow),                                         # gap between the jaws
+        (union(capsule(12.0, 10.0, 12.0, 12.3, 0.55), capsule(9.2, 12.3, 9.2, 11.0, 0.5)), tooth),  # fangs
+        (ellipse(9.4, 6.9, 1.6, 1.5), hollow),                                                  # eye socket
+        (circle(14.6, 8.0, 0.75), hollow),                                                      # nose
+    ])
+
+
 # ---------------------------------------------------------------- blocks
 
 def noise_tex(base, spread, seed, fn=None):
@@ -250,7 +266,8 @@ def dog_bed_cushion():
 
 if __name__ == "__main__":
     for name, fn in (("tennis_ball", tennis_ball), ("squeaky_bone", squeaky_bone), ("dog_treat", dog_treat),
-                     ("rope_toy", rope_toy), ("rubber_chicken", rubber_chicken), ("dog_poop", dog_poop_item)):
+                     ("rope_toy", rope_toy), ("rubber_chicken", rubber_chicken), ("dog_poop", dog_poop_item),
+                     ("luna_skull", luna_skull)):
         save(fn(), "item", name)
     for name, fn in (("food_bowl", food_bowl), ("kibble", kibble), ("dog_bed_fabric", dog_bed_fabric),
                      ("dog_bed_cushion", dog_bed_cushion), ("dog_poop", dog_poop_block),
@@ -259,7 +276,7 @@ if __name__ == "__main__":
 
     # contact sheet for eyeballing
     if os.environ.get("SHEET"):
-        names = [("item", n) for n in ("tennis_ball", "squeaky_bone", "dog_treat", "rope_toy", "rubber_chicken", "dog_poop")] + \
+        names = [("item", n) for n in ("tennis_ball", "squeaky_bone", "dog_treat", "rope_toy", "rubber_chicken", "dog_poop", "luna_skull")] + \
                 [("block", n) for n in ("food_bowl", "kibble", "dog_bed_fabric", "dog_bed_cushion", "dog_poop", "poop_smear")]
         sheet = Image.new("RGBA", (len(names) * 18 * 8, 18 * 8), (120, 120, 120, 255))
         for i, (kind, n) in enumerate(names):
