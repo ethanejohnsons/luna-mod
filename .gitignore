@@ -107,6 +107,10 @@ $RECYCLE.BIN/
 .gradle
 build/
 
+# Python asset tooling
+__pycache__/
+*.py[cod]
+
 # Ignore Gradle GUI config
 gradle-app.setting
 

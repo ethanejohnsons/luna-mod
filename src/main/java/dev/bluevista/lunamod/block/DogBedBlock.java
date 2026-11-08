@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * A round 2x2 dog bed, big enough for Luna to stretch out in. Like a vanilla bed, FACING points from the
+ * A cushioned 2x2 bolster bed, big enough for Luna to stretch out in. Like a vanilla bed, FACING points from the
  * FOOT end to the HEAD end; RIGHT marks the half to the right of someone facing that way.
  * Lunas nap here, and tamed ones sleep here at night. It's also very bouncy.
  */
@@ -37,8 +37,10 @@ public class DogBedBlock extends HorizontalDirectionalBlock {
 	public static final MapCodec<DogBedBlock> CODEC = simpleCodec(DogBedBlock::new);
 	public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
 	public static final BooleanProperty RIGHT = BooleanProperty.create("right");
-	private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 6, 16);
-	private static final VoxelShape COLLISION = Block.box(0, 0, 0, 16, 3, 16);
+	private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 7.0625, 16);
+	// Keep in sync with the cushion top in tools/modelgen/gen_dog_bed.py.
+	private static final double CUSHION_HEIGHT = 3.5;
+	private static final VoxelShape COLLISION = Block.box(0, 0, 0, 16, CUSHION_HEIGHT, 16);
 
 	public DogBedBlock(Properties properties) {
 		super(properties);
@@ -67,7 +69,7 @@ public class DogBedBlock extends HorizontalDirectionalBlock {
 		Direction facing = state.getValue(FACING);
 		Direction right = facing.getClockWise();
 		Vec3 middle = Vec3.atBottomCenterOf(corner(pos, state)).add(
-			(facing.getStepX() + right.getStepX()) * 0.5, 3 / 16.0, (facing.getStepZ() + right.getStepZ()) * 0.5);
+			(facing.getStepX() + right.getStepX()) * 0.5, CUSHION_HEIGHT / 16.0, (facing.getStepZ() + right.getStepZ()) * 0.5);
 		return middle.add(facing.getStepX() * 0.12, 0, facing.getStepZ() * 0.12);
 	}
 
