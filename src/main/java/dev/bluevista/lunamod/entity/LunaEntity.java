@@ -184,7 +184,15 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 		this.goalSelector.addGoal(2, new ZoomiesGoal(this));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
 		this.goalSelector.addGoal(3, new StrayComesHomeGoal(this));
-		this.goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false));
+		// above fetching, snacking and following, so a Luna in love actually goes and finds her partner
+		this.goalSelector.addGoal(3, new BreedGoal(this, 1.0));
+		this.goalSelector.addGoal(3, new TemptGoal(this, 1.2, this::isFood, false) {
+			@Override
+			public boolean canUse() {
+				// otherwise she just trails after whoever's still holding the food she was bred with
+				return !isInLove() && super.canUse();
+			}
+		});
 		this.goalSelector.addGoal(4, new FetchToyGoal(this));
 		this.goalSelector.addGoal(4, new EatFromBowlGoal(this));
 		this.goalSelector.addGoal(4, new SnackGoal(this));
@@ -201,7 +209,6 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 				return getPersonality() != LunaPersonality.CLINGY && super.canUse();
 			}
 		});
-		this.goalSelector.addGoal(6, new BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.1));
 		this.goalSelector.addGoal(7, new LunaRestGoal(this));
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -934,7 +941,7 @@ public class LunaEntity extends TamableAnimal implements GeoEntity {
 				howlCooldown = -1;
 				startAction(LunaAction.HOWL);
 			}
-		} else if (random.nextInt(350) == 0 && canStartAction() && getNavigation().isDone()) {
+		} else if (random.nextInt(350) == 0 && !isInLove() && canStartAction() && getNavigation().isDone()) {
 			LunaAction idle = pickIdleAction();
 			if (idle != null) {
 				startAction(idle);
